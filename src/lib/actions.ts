@@ -2,6 +2,8 @@ import { db, live, SYNCED, uid, type Bucket, type Category, type Challenge, type
 import { advance, firstDue, recurringExpenseId } from './plans';
 import { allocate, type Period, todayISO } from './money';
 import { convertBackup } from './migrate';
+import { clearMessages } from './lucia-memory';
+import { clearConsent } from './lucia-privacy';
 
 export type PresetId = 'thirds' | '503020' | '702010';
 
@@ -272,6 +274,8 @@ export async function resetDevice() {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear();
   });
+  await clearMessages(); // Lucia's saved chats live in their own small database
+  clearConsent();
 }
 
 export async function hashPin(pin: string) {

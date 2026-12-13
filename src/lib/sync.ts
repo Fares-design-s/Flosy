@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { db, pkOf, setLocalChangeListener, SYNCED, untracked, type SyncedTable } from './db';
 import { disablePush, refreshPush } from './push';
 import { BackendError, getBackend, type RemoteRow, type User } from './backend';
+import { clearConsent } from './lucia-privacy';
+import { clearMessages } from './lucia-memory';
 
 export type SyncStatus = 'off' | 'idle' | 'syncing' | 'offline' | 'error' | 'needs-choice';
 export type SyncState = { status: SyncStatus; user: User | null; lastSync: number | null; error: string | null };
@@ -200,9 +202,10 @@ export async function signOut(wipe: boolean) {
   const b = getBackend();
   if (state.user && !wipe) await syncNow();
   await disablePush(); // while still signed in, so the server forgets this device
+  clearConsent(); // Lucia's outside-AI consent belongs to the account
   await b?.signOut();
   await meta.del('syncUser'); await meta.del('syncCursor'); await meta.del('lastSync');
-  if (wipe) await wipeLocal();
+  if (wipe) { await wipeLocal(); await clearMessages(); }
   set({ status: 'off', user: null, lastSync: null, error: null });
 }
 

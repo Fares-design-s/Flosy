@@ -11,9 +11,10 @@ import { fmt, todayISO, unitWord } from './money';
 import { jarAlerts, streak, daysText } from './insights';
 import { allowance, challengeProgress, upcoming, periodEnd, cadenceText } from './plans';
 import { DAYS } from './money';
+import { markSeen, nextSuggestions, noSuggestionText, type Suggestion } from './suggest';
 
 export type Say = { text: string; mood: Mood };
-export type Reply = Say & { chips?: string[] };
+export type Reply = Say & { chips?: string[]; sug?: Suggestion };
 
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 const money = (p: number) => `${fmt(p)} ج.م`;
@@ -69,21 +70,66 @@ export const reaction = (kind: string): Say | null => (REACT[kind === 'danger' ?
 
 /* ---------- questions ---------- */
 
-const norm = (s: string) => s.toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[؟?!.,،]/g, ' ').replace(/\s+/g, ' ').trim();
-const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
+export const norm = (s: string) => s.toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[؟?!.,،]/g, ' ').replace(/\s+/g, ' ').trim();
+/** Words that make a message about money. Such a message is always answered on the device and never sent anywhere. */
+const MONEY_WORDS = ['فلوس', 'جنيه', 'مرتب', 'راتب', 'دخل', 'صرف', 'مصروف', 'مصاريف', 'رصيد', 'حصه', 'حصص', 'ميزانيه', 'ادخار', 'ادخر', 'احوش', 'حوش', 'توفير', 'اوفر', 'وفر', 'دين', 'ديون', 'قرض', 'سلف', 'قسط', 'اقساط', 'فيزا', 'كارت', 'بنك', 'محفظ', 'فودافون', 'انستا', 'تحويل', 'حولت', 'فاتور', 'ايجار', 'استثمار', 'استثمر', 'ذهب', 'دهب', 'دولار', 'يورو', 'بورصه', 'سهم', 'اسهم', 'كريبتو', 'بيتكوين', 'عملات', 'سعر', 'اسعار', 'تمن', 'ثمن', 'مبلغ', 'اشتري', 'اشتريت', 'شرا', 'هدف', 'اهداف', 'جمعيه', 'قبض', 'قبضت', 'عربون', 'ضريب', 'رسوم', 'غرامه', 'مديون', 'اسلف', 'فكه', 'كاش', 'ميزان'];
+/** Matched at the start of each word, after "و / ب / ف / ل / ال…", so "مدينه" doesn't count as "دين". Errs on the side of money. */
+export function isMoneyTalk(q: string) {
+  if (/[$€£]|ج\.م|ج م|egp|usd/i.test(q)) return true;
+  const words = q.split(' ').flatMap((w) => [w, w.replace(/^(وال|بال|فال|كال|لل|ال|و|ب|ف|ك|ل)(?=..)/, '')]);
+  return words.some((w) => MONEY_WORDS.some((m) => w.startsWith(m)));
+}
+export const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 
-export const SUGGESTIONS = ['أقدر أصرف كام النهارده؟', 'الحصص عاملة إيه؟', 'صرفت كام الشهر ده؟', 'عندي كام دلوقتي؟', 'ازاي أحوّش؟'];
+export const SUGGESTIONS = ['اقترحي عليا حاجة', 'أقدر أصرف كام النهارده؟', 'الحصص عاملة إيه؟', 'صرفت كام الشهر ده؟', 'عندي كام دلوقتي؟'];
 
+/** Lucia's answer from the person's own numbers, worked out on the device. */
 export function answer(raw: string, data: Data): Reply {
+  return localAnswer(raw, data) ?? fallback();
+}
+
+export const fallback = (): Reply => ({ text: 'لسه بتعلّم أرد على الأسئلة الحرة 🌱 بس أقدر أجاوبك عن أرقامك: الحد اليومي، الحصص، مصروفك، الأهداف، والتحديات.', mood: 'thinking', chips: SUGGESTIONS.slice(0, 4) });
+
+/** null = nothing here matched (the router then decides what to do with the message). */
+export function localAnswer(raw: string, data: Data): Reply | null {
   const q = norm(raw);
   const unit = unitWord(data.period);
   const more = ['أقدر أصرف كام النهارده؟', 'الحصص عاملة إيه؟', 'صرفت كام الشهر ده؟'];
 
   if (!q) return { text: 'اسألني أي حاجة عن فلوسك 💛', mood: 'happy', chips: more };
 
-  if (has(q, 'مين انت', 'مين انتي', 'اسمك', 'انتي مين', 'انت مين', 'عرفيني')) return { text: 'أنا لوسيا! بساعدك تتابع فلوسك في ميزان وبفرح لما تلتزم. أنا بقرا أرقامك على جهازك بس، ومابتتبعتش لأي مكان.', mood: 'happy', chips: more };
-  if (has(q, 'شكرا', 'تسلمي', 'تسلم', 'ميرسي')) return { text: 'العفو! أنا موجودة في أي وقت 💛', mood: 'happy' };
-  if (has(q, 'صباح الخير', 'مساء', 'ازيك', 'اهلا', 'هاي', 'السلام', 'مرحبا')) return { ...greeting(), chips: more };
+  if (has(q, 'مين انت', 'مين انتي', 'اسمك', 'انتي مين', 'انت مين', 'عرفيني')) return { text: 'أنا لوسيا! بساعدك تتابع فلوسك في ميزان وبفرح لما تلتزم. أنا بقرا أرقامك على جهازك بس، وأرقامك مابتتبعتش لأي مكان.', mood: 'happy', chips: more };
+  // Short courtesy lines only: a longer message that starts with "أهلًا" is a real question.
+  const short = q.split(' ').length <= 3;
+  if (short && has(q, 'شكرا', 'تسلمي', 'تسلم', 'ميرسي')) return { text: 'العفو! أنا موجودة في أي وقت 💛', mood: 'happy' };
+  if (short && has(q, 'صباح الخير', 'مساء', 'ازيك', 'اهلا', 'هاي', 'السلام', 'مرحبا')) return { ...greeting(), chips: more };
+  const money_ = isMoneyTalk(q);
+
+  // suggestions: always from the person's own numbers, never the same one twice in a row
+  if (has(q, 'اقترح', 'اقتراح', 'انصحني', 'ايه الجديد', 'في حاجه لازم') || (has(q, 'رايك', 'اعمل ايه') && (short || money_))) {
+    const s = nextSuggestions(data, 1, true)[0];
+    if (!s) return { text: noSuggestionText(), mood: 'happy', chips: more };
+    markSeen(s.key);
+    return { text: s.text, mood: s.mood, sug: s };
+  }
+
+  // spent on one day (before "today's allowance": "صرفت كام النهارده" asks what was spent, not what is left)
+  if (has(q, 'صرفت', 'مصروفي', 'مصاريف') && has(q, 'النهارده', 'امبارح', 'انهارده')) {
+    const yesterday = has(q, 'امبارح');
+    const day = yesterday ? shiftDay(todayISO(), -1) : todayISO();
+    const xs = data.expenses.filter((e) => e.date === day);
+    const total = xs.reduce((s, e) => s + e.amount, 0);
+    const when = yesterday ? 'امبارح' : 'النهارده';
+    if (!total) return { text: `ماسجلتش أي مصروف ${when}.`, mood: 'happy', chips: ['أقدر أصرف كام النهارده؟'] };
+    return { text: `صرفت ${when} ${money(total)} في ${xs.length === 1 ? 'مصروف واحد' : `${xs.length} مصروفات`}.`, mood: 'thinking', chips: ['أقدر أصرف كام النهارده؟'] };
+  }
+
+  // this period against the last one
+  if (has(q, 'قارن', 'مقارنه', 'اللي فات', 'اللي فاتت', 'الفتره اللي', 'الشهر اللي', 'الاسبوع اللي')) {
+    const t = data.thisPeriod, p = data.prevPeriod;
+    if (!p.spent && !p.income) return { text: `مفيش أرقام مسجّلة في ${unit} اللي فات عشان أقارن بيها.`, mood: 'thinking' };
+    return { text: `${unit} اللي فات: صرفت ${money(p.spent)}${p.income ? ` من دخل ${money(p.income)}` : ''}.\n${unit} ده لحد دلوقتي: صرفت ${money(t.spent)}${t.income ? ` من دخل ${money(t.income)}` : ''}.\n(${unit} ده لسه ماخلصش، فالمقارنة مش نهائية.)`, mood: 'thinking', chips: ['صرفت كام الشهر ده؟'] };
+  }
 
   // today
   if (has(q, 'اصرف', 'مصروف النهارده', 'حد النهارده', 'النهارده') && has(q, 'كام', 'قد ايه', 'اقدر', 'حد')) {
@@ -162,7 +208,7 @@ export function answer(raw: string, data: Data): Reply {
 
   // how-to
   if (has(q, 'ازاي') && has(q, 'اسجل', 'اضيف', 'سجل')) return { text: 'من زرار + الأصفر: اختار مصروف أو دخل، اكتب المبلغ واختار التصنيف. ولو عندك رسالة من فودافون كاش، استخدم زرار "من رسالة" في الرئيسية.', mood: 'happy' };
-  if (has(q, 'ازاي') && has(q, 'احوش', 'ادخر', 'وفر', 'اوفر') || has(q, 'نصيحه', 'نصايح', 'ساعديني')) {
+  if (has(q, 'ازاي') && has(q, 'احوش', 'ادخر', 'وفر', 'اوفر') || (has(q, 'نصيحه', 'نصايح', 'ساعديني') && money_)) {
     const tips = [
       'سجّل كل مصروف في وقته، حتى الصغير. الصغير هو اللي بيضيّع الميزانية من غير ما تحس.',
       'لو عايز تشتري حاجة مش ضرورية، حطها في قائمة الرغبات واستنى 48 ساعة. كتير بتتنسي.',
@@ -171,8 +217,14 @@ export function answer(raw: string, data: Data): Reply {
     ];
     return { text: `${pick(tips)}\n(ده كلام عام، مش نصيحة مالية متخصصة.)`, mood: 'happy', chips: more };
   }
-  if (has(q, 'ايه الفرق', 'يعني ايه', 'ازاي بتشتغل', 'الحصص يعني') ) return { text: 'أي دخل بينزل بيتقسم على 3 حصص: أساسيات (إيجار وأكل)، ادخار، وحياة ورغبات. كل مصروف بتسجله بيتخصم من حصته، فبتعرف دايمًا فاضل كام في كل حاجة.', mood: 'happy' };
+  if (has(q, 'الحصص يعني') || (has(q, 'ايه الفرق', 'يعني ايه', 'ازاي بتشتغل') && has(q, 'حصه', 'حصص', 'ميزان', 'الحصص'))) return { text: 'أي دخل بينزل بيتقسم على 3 حصص: أساسيات (إيجار وأكل)، ادخار، وحياة ورغبات. كل مصروف بتسجله بيتخصم من حصته، فبتعرف دايمًا فاضل كام في كل حاجة.', mood: 'happy' };
   if (has(q, 'اشتري', 'استثمر', 'ذهب', 'دولار', 'بورصه', 'سهم', 'عملات', 'كريبتو')) return { text: 'مش هقدر أنصحك تشتري أو تستثمر في إيه، ده قرار محتاج متخصص يعرف ظروفك. اللي أقدر أساعدك فيه إنك تعرف فاضل عندك كام وتخطط للادخار.', mood: 'thinking', chips: ['الحصص عاملة إيه؟'] };
 
-  return { text: 'لسه بتعلّم أرد على الأسئلة الحرة 🌱 بس أقدر أجاوبك عن أرقامك: الحد اليومي، الحصص، مصروفك، الأهداف، والتحديات.', mood: 'thinking', chips: SUGGESTIONS.slice(0, 4) };
+  return null;
+}
+
+function shiftDay(iso: string, n: number) {
+  const d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

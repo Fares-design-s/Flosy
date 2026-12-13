@@ -2,6 +2,7 @@
 import { setMode, useThemeMode, type ThemeMode } from '@/lib/themeMode';
 import { setLuciaOn, useLuciaOn } from '@/lib/lucia';
 import { LuciaAvatar } from '../LuciaAvatar';
+import { LuciaPrivacyPanel } from '../LuciaPrivacySettings';
 import { useEffect, useRef, useState } from 'react';
 import type { Data } from '@/lib/useData';
 import type { Category, Priority, Wallet, WalletType } from '@/lib/db';
@@ -112,10 +113,11 @@ function LuciaCard() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <span className="size-12 rounded-full bg-panel2 border border-line overflow-hidden shrink-0"><LuciaAvatar mood="happy" size={48} /></span>
-          <div className="flex flex-col"><span className="font-semibold">المساعدة لوسيا</span><span className="text-xs text-mute">بتعلّق على اللي بيحصل وبتجاوب عن أرقامك. كل ده على جهازك ومفيش حاجة بتتبعت لأي مكان.</span></div>
+          <div className="flex flex-col"><span className="font-semibold">المساعدة لوسيا</span><span className="text-xs text-mute">بتعلّق على اللي بيحصل وبتجاوب عن أرقامك من جهازك.</span></div>
         </div>
         <Switch on={on} label="لوسيا" onChange={() => setLuciaOn(!on)} />
       </div>
+      {on && <div className="mt-4 pt-4 border-t border-line"><LuciaPrivacyPanel /></div>}
     </Card>
   );
 }
