@@ -155,3 +155,14 @@ button:not(:disabled):active, a:active { transform: scale(.97); }
 .calm [data-tilt] { transform: none !important; }
 /* cards: slightly see-through so the living background shows between them */
 .surface { background: linear-gradient(180deg, var(--surface-a), var(--surface-b)); }
+
+/* لوسيا */
+@keyframes lblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.lucia-blink { animation: lblink 5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ltwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .6; } }
+.lucia-twinkle { animation: ltwinkle 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes lz { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+.lucia-z { animation: lz 2.4s ease-in-out infinite; }
+@keyframes lpop { 0% { transform: translateY(8px) scale(.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.lucia-pop { animation: lpop .28s ease-out; }
+.calm .lucia-blink, .calm .lucia-twinkle, .calm .lucia-z, .calm .lucia-pop { animation: none !important; }

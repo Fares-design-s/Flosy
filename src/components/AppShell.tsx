@@ -24,6 +24,7 @@ import { getMeta, setMeta, runRecurring, settleChallenge, ensureNewCategories } 
 import { settleable } from '@/lib/plans';
 import { SummarySheet } from './Plans';
 import { SmsImport } from './SmsImport';
+import { Lucia } from './Lucia';
 import { applyTheme, watchTheme, resolve, setMode, useThemeMode } from '@/lib/themeMode';
 import { migrateOldDb } from '@/lib/migrate';
 import { startSync } from '@/lib/sync';
@@ -267,6 +268,7 @@ export function AppShell() {
         </div>
       </nav>
 
+      <Lucia data={data} view={view} />
       <SmsImport data={data} text={sms} onClose={() => setSms(null)} />
       <SummarySheet data={data} open={summary} onClose={() => setSummary(false)} />
       <QuickAdd init={add} onClose={() => setAdd(null)} data={data} />

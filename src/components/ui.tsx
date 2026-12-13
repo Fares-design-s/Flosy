@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { isCalm } from '@/lib/motion';
 import {
-  Amphora, ArrowDownLeft, CalendarDays, Flag, Repeat, ArrowLeftRight, ArrowUpRight, Bell, ChartColumn, Check, ChevronLeft, ChevronRight, CircleCheck, CloudCheck, CloudOff,
+  Amphora, ArrowDownLeft, CalendarDays, Flag, Repeat, Send, ArrowLeftRight, ArrowUpRight, Bell, ChartColumn, Check, ChevronLeft, ChevronRight, CircleCheck, CloudCheck, CloudOff,
   Delete, Download, Flame, Hourglass, House, Info, Lock, PartyPopper, Pencil, PiggyBank, Plus, ReceiptText, RefreshCw, Scale, Search, Settings,
   Smartphone, Sparkles, Sun, Sunrise, Moon, Gauge, Target, Trash2, TrendingDown, TrendingUp, TriangleAlert, Trophy, Upload, UserRound, Volume2, VolumeX, Wallet, X,
   type LucideIcon,
@@ -59,6 +59,7 @@ const ICONS = {
   moon: Moon,
   motion: Gauge,
   repeat: Repeat,
+  send: Send,
   flag: Flag,
   calendar: CalendarDays,
 } satisfies Record<string, LucideIcon>;
