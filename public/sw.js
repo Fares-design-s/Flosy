@@ -1,6 +1,6 @@
 /* Mizan service worker: works offline after the first visit. */
-const CACHE = 'mizan-v12';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'mizan-v13';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', ...['happy', 'celebrate', 'worried', 'sleepy', 'thinking', 'wink'].map((m) => `./lucia/${m}.webp`)];
 
 self.addEventListener('install', (e) => {
   // One file that fails to load must not stop the whole worker (notifications need it running).

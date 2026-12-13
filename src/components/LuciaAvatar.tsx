@@ -1,12 +1,24 @@
 'use client';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 export type Mood = 'happy' | 'celebrate' | 'worried' | 'sleepy' | 'thinking' | 'wink';
 
 const SKIN = '#F1C7A2', SKIN_D = '#DDA97F', HAIR = '#3A2318', HAIR_L = '#5B3A2A', INK = '#2A1912', MOUTH = '#8E3B30';
 
-/** لوسيا: an original illustrated character, drawn in SVG so it costs nothing and works offline. */
+/** لوسيا: the 3D-style portrait per mood (public/lucia/*.webp). If a picture fails to load we fall back to the SVG drawing below. */
 export function LuciaAvatar({ mood = 'happy', size = 96, className = '' }: { mood?: Mood; size?: number; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!failed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={`./lucia/${mood}.webp`} alt="لوسيا" width={size} height={size} draggable={false} onError={() => setFailed(true)}
+        className={className} style={{ width: size, height: size, transform: 'scale(1.32)', transformOrigin: '50% 40%' }} />
+    );
+  }
+  return <LuciaDrawing mood={mood} size={size} className={className} />;
+}
+
+function LuciaDrawing({ mood = 'happy', size = 96, className = '' }: { mood?: Mood; size?: number; className?: string }) {
   const id = useId().replace(/:/g, '');
   const closed = mood === 'celebrate' || mood === 'sleepy';
   const look = mood === 'thinking' ? { x: 2.2, y: -1.8 } : { x: 0, y: 0 };
