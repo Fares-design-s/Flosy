@@ -1,5 +1,5 @@
-/* Mizan service worker: works offline after the first visit. */
-const CACHE = 'mizan-v15';
+/* Flosy service worker: works offline after the first visit. */
+const CACHE = 'mizan-v16';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch { /* a push without readable content still has to show something */ }
-  e.waitUntil(self.registration.showNotification(d.title || 'ميزان', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Flosy', {
     body: d.body || '', tag: d.tag, lang: 'ar', dir: 'rtl', icon: './icons/icon-192.png', data: { url: d.url || './' },
   }));
 });

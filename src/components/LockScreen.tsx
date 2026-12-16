@@ -16,7 +16,7 @@ export function LockScreen({ pinHash, onUnlock }: { pinHash: string; onUnlock: (
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center gap-8 p-6">
       <div className="size-14 rounded-2xl bg-accent text-bg flex items-center justify-center"><Icon name="lock" size={26} /></div>
-      <div className="text-center"><div className="text-xl font-bold">ميزان مقفول</div><div className={`text-sm mt-1 ${err ? 'text-danger' : 'text-mute'}`}>{err ? 'الرقم غلط، جرب تاني' : 'اكتب الرقم السري'}</div></div>
+      <div className="text-center"><div className="text-xl font-bold">Flosy مقفول</div><div className={`text-sm mt-1 ${err ? 'text-danger' : 'text-mute'}`}>{err ? 'الرقم غلط، جرب تاني' : 'اكتب الرقم السري'}</div></div>
       <div className="flex gap-3" aria-live="polite">{Array.from({ length: Math.max(4, pin.length) }).map((_, i) => <span key={i} className={`size-3.5 rounded-full ${i < pin.length ? 'bg-accent' : 'bg-line2'}`} />)}</div>
       <div dir="ltr" className="grid grid-cols-3 gap-3">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k, i) => k === '' ? <span key={i} /> : (

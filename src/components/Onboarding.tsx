@@ -1,4 +1,5 @@
 'use client';
+import { LogoMark } from './Logo';
 import { useRef, useState } from 'react';
 import type { WalletType } from '@/lib/db';
 import { finishOnboarding, importBackup, PRESETS, type PresetId } from '@/lib/actions';
@@ -41,8 +42,8 @@ export function Onboarding() {
     <div className="min-h-dvh flex items-center justify-center p-5">
       <div className="w-full max-w-md flex flex-col gap-6">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded-2xl bg-accent text-bg flex items-center justify-center"><Icon name="scale" size={24} /></div>
-          <span className="text-2xl font-bold">ميزان</span>
+          <div className="size-11 rounded-2xl bg-accent text-bg flex items-center justify-center"><LogoMark size={26} /></div>
+          <span className="text-2xl font-bold">Flosy</span>
           <span className="mr-auto text-sm text-mute num">{step + 1} / 4</span>
         </div>
         <div className="flex gap-1.5">{[0, 1, 2, 3].map((i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-line'}`} />)}</div>
@@ -66,7 +67,7 @@ export function Onboarding() {
               const f = e.target.files?.[0]; e.target.value = '';
               if (!f) return;
               setRestoreErr('');
-              try { await importBackup(await f.text()); } catch (err) { setRestoreErr((err as Error).message || 'الملف ده مش نسخة احتياطية من ميزان'); }
+              try { await importBackup(await f.text()); } catch (err) { setRestoreErr((err as Error).message || 'الملف ده مش نسخة احتياطية من Flosy'); }
             }} />
             {restoreErr && <p role="alert" className="text-sm text-danger text-center">{restoreErr}</p>}
           </div>
@@ -140,7 +141,7 @@ export function Onboarding() {
             </div>
             <div className="flex gap-3">
               <Button onClick={() => setStep(2)}>رجوع</Button>
-              <Button variant="primary" className="flex-1" disabled={busy} onClick={finish}>ابدأ استخدم ميزان</Button>
+              <Button variant="primary" className="flex-1" disabled={busy} onClick={finish}>ابدأ استخدم Flosy</Button>
             </div>
           </div>
         )}

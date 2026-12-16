@@ -63,7 +63,7 @@ export function RecurringCard({ data }: { data: Data }) {
     <>
       <Card title={<span className="inline-flex items-center gap-2.5"><Icon name="repeat" size={22} className="text-accent" />مصروفات متكررة</span>}
         action={<Button onClick={() => setEdit('new')}><Icon name="plus" size={18} />ضيف</Button>}>
-        <p className="text-sm text-mute -mt-1">إيجار، اشتراكات، أقساط. ميزان بيسجلها لوحده في يوم الاستحقاق (أول ما تفتح التطبيق)، وبيفكرك قبلها بيوم.</p>
+        <p className="text-sm text-mute -mt-1">إيجار، اشتراكات، أقساط. Flosy بيسجلها لوحده في يوم الاستحقاق (أول ما تفتح التطبيق)، وبيفكرك قبلها بيوم.</p>
         {data.recurring.length === 0 && <p className="text-sm text-soft rounded-2xl bg-panel2 border border-line p-4">مفيش مصروفات متكررة لسه. ضيف أول واحدة وماتفتكرهاش تاني.</p>}
         <div className="flex flex-col">
           {data.recurring.map((r) => {

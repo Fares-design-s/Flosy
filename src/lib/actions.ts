@@ -250,8 +250,8 @@ export async function exportBackup() {
 /** Replaces everything on this device with the backup. Restored rows sync as new changes. */
 export async function importBackup(json: string) {
   let parsed;
-  try { parsed = JSON.parse(json); } catch { throw new Error('الملف ده مش نسخة احتياطية من ميزان'); }
-  if (parsed?.app !== 'mizan' || !parsed.data) throw new Error('الملف ده مش نسخة احتياطية من ميزان');
+  try { parsed = JSON.parse(json); } catch { throw new Error('الملف ده مش نسخة احتياطية من Flosy'); }
+  if (parsed?.app !== 'mizan' || !parsed.data) throw new Error('الملف ده مش نسخة احتياطية من Flosy');
   const data = convertBackup(parsed);
   await db.transaction('rw', db.tables, async () => {
     for (const t of SYNCED) {

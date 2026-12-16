@@ -24,6 +24,7 @@ import { getMeta, setMeta, runRecurring, settleChallenge, ensureNewCategories } 
 import { settleable } from '@/lib/plans';
 import { SummarySheet } from './Plans';
 import { SmsImport } from './SmsImport';
+import { LogoMark } from './Logo';
 import { applyTheme, watchTheme, resolve, setMode, useThemeMode } from '@/lib/themeMode';
 import { migrateOldDb } from '@/lib/migrate';
 import { startSync } from '@/lib/sync';
@@ -194,8 +195,8 @@ export function AppShell() {
       {/* Sidebar (desktop) */}
       <nav aria-label="القائمة الرئيسية" className="hidden md:flex w-60 shrink-0 flex-col gap-7 p-5 border-l border-line sticky top-0 h-dvh bg-bg/70 backdrop-blur-md">
         <div className="flex items-center gap-3 px-1">
-          <div className="float-slow size-10 rounded-xl bg-accent text-bg flex items-center justify-center shadow-[0_8px_24px_-8px_#F4BE38]"><Icon name="scale" size={22} /></div>
-          <span className="text-2xl font-bold">ميزان</span>
+          <div className="float-slow size-10 rounded-xl bg-accent text-bg flex items-center justify-center shadow-[0_8px_24px_-8px_#F4BE38]"><LogoMark size={24} /></div>
+          <span className="text-2xl font-bold">Flosy</span>
         </div>
         <div className="flex flex-col gap-1">
           {NAV.map((n) => {
@@ -220,8 +221,8 @@ export function AppShell() {
       {/* Top bar (mobile) */}
       <div className="md:hidden sticky top-0 z-30 bg-bg/75 backdrop-blur-md border-b border-line flex items-center justify-between px-4 h-14">
         <a href="#" onClick={(e) => { e.preventDefault(); go('home'); }} className="flex items-center gap-2.5">
-          <span className="float-slow size-8 rounded-lg bg-accent text-bg flex items-center justify-center shadow-[0_6px_18px_-6px_#F4BE38]"><Icon name="scale" size={18} /></span>
-          <span className="text-lg font-bold">ميزان</span>
+          <span className="float-slow size-8 rounded-lg bg-accent text-bg flex items-center justify-center shadow-[0_6px_18px_-6px_#F4BE38]"><LogoMark size={19} /></span>
+          <span className="text-lg font-bold">Flosy</span>
         </a>
         <div className="flex gap-1">
           <SyncBadge onClick={() => go('settings')} />

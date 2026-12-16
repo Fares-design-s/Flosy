@@ -45,12 +45,12 @@ export function NotifyCard({ data }: { data: Data }) {
         )}
       </div>
 
-      {support === 'ios-install' && <p className="text-sm text-soft">على الآيفون لازم تضيف ميزان للشاشة الرئيسية الأول (من Safari: مشاركة ← إضافة إلى الشاشة الرئيسية)، وتفتحه من الأيقونة. ومحتاج iOS 16.4 أو أحدث.</p>}
+      {support === 'ios-install' && <p className="text-sm text-soft">على الآيفون لازم تضيف Flosy للشاشة الرئيسية الأول (من Safari: مشاركة ← إضافة إلى الشاشة الرئيسية)، وتفتحه من الأيقونة. ومحتاج iOS 16.4 أو أحدث.</p>}
       {support === 'unsupported' && <p className="text-sm text-soft">المتصفح ده مش بيدعم الإشعارات.</p>}
       {support === 'ok' && !user && <p className="text-sm text-soft">الإشعارات محتاجة حساب، عشان السيرفر يعرف امتى يبعتلك. سجّل دخول من كارت الحساب والمزامنة.</p>}
       {busy && <p className="text-sm text-mute">ثانية واحدة...</p>}
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-      {!allowed && user && <p className="text-sm text-danger">الإشعارات ممنوعة لميزان من إعدادات المتصفح أو الموبايل.</p>}
+      {!allowed && user && <p className="text-sm text-danger">الإشعارات ممنوعة لFlosy من إعدادات المتصفح أو الموبايل.</p>}
 
       {on && info && (
         <>

@@ -1,4 +1,4 @@
-// ميزان: دالة الإشعارات. اسم الدالة في Supabase لازم يبقى: mizan-notify
+// Flosy: دالة الإشعارات. اسم الدالة في Supabase لازم يبقى: mizan-notify
 // واقفل خيار "Verify JWT" ليها (الدالة بتتحقق من كل طلب بنفسها).
 //
 // Actions (POST body):
@@ -120,7 +120,7 @@ function jarNotes(d: Record<string, Row[]>, today: string): Note[] {
     const warn = !empty && (cap > 0 ? spent / cap : 1) >= 0.8;
     const emptyKey = `jar:${b.id}:${cp}:empty`;
     // No amounts: notifications show on the lock screen.
-    if (empty) notes.push({ key: emptyKey, title: `حصة ${b.name} خلصت`, body: 'افتح ميزان وشوف هتغطيها إزاي.', url: './#buckets' });
+    if (empty) notes.push({ key: emptyKey, title: `حصة ${b.name} خلصت`, body: 'افتح Flosy وشوف هتغطيها إزاي.', url: './#buckets' });
     if (warn) notes.push({ key: `jar:${b.id}:${cp}:warn`, skipIf: emptyKey, title: `حصة ${b.name} قربت تخلص`, body: 'صرفت أكتر من 80% منها. خلّي بالك من اللي جاي.', url: './#buckets' });
   }
   return notes;
@@ -268,7 +268,7 @@ Deno.serve(async (req) => {
       if (!user) return json({ error: 'not signed in' }, 401);
       const { data: sub } = await db.from('mizan_push').select('*').eq('endpoint', String(body.endpoint)).eq('user_id', user.id).maybeSingle();
       if (!sub) return json({ error: 'device not registered' }, 404);
-      const ok = await send(sub as Sub, { key: 'test', title: 'ميزان', body: 'الإشعارات شغالة على الجهاز ده.', url: './' });
+      const ok = await send(sub as Sub, { key: 'test', title: 'Flosy', body: 'الإشعارات شغالة على الجهاز ده.', url: './' });
       return json({ ok }, ok ? 200 : 502);
     }
 

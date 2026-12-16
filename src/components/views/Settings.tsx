@@ -43,7 +43,7 @@ export function Settings({ data }: { data: Data }) {
         <p className="text-sm text-mute">{sync.user ? 'هيسجل خروج ويمسح البيانات من على الجهاز ده بس. البيانات اللي في حسابك بتفضل زي ما هي.' : 'هيمسح كل حاجة من على الجهاز ده ويرجعك لأول خطوة. خد نسخة احتياطية الأول.'}</p>
         <Button variant="danger" onClick={async () => { if (await ask(sync.user ? 'هيسجل خروج ويمسح البيانات من على الجهاز ده بس. حسابك والبيانات اللي فيه مش هيتأثروا.' : 'متأكد؟ كل البيانات اللي على الجهاز ده هتتمسح ومش هترجع.', 'امسح كل حاجة')) { if (sync.user) await signOut(true); await resetDevice(); location.reload(); } }}>امسح كل حاجة</Button>
       </Card>
-      <p className="text-xs text-mute text-center pb-4">ميزان · النسخة 2 · {sync.user ? 'بياناتك متزامنة مع حسابك' : 'بياناتك محفوظة على الجهاز ده بس'}</p>
+      <p className="text-xs text-mute text-center pb-4">Flosy · النسخة 2 · {sync.user ? 'بياناتك متزامنة مع حسابك' : 'بياناتك محفوظة على الجهاز ده بس'}</p>
     </div>
   );
 }
@@ -52,7 +52,7 @@ function InstallCard() {
   const { canPrompt, prompt, installed, isIOS } = useInstall();
   if (installed) return null;
   return (
-    <Card title="ثبّت ميزان على جهازك">
+    <Card title="ثبّت Flosy على جهازك">
       {canPrompt ? (
         <>
           <p className="text-sm text-mute">هيبقى ليه أيقونة ويفتح في شاشة كاملة ويشتغل من غير نت.</p>
@@ -254,11 +254,11 @@ function WalletSheet({ data, wallet, onClose }: { data: Data; wallet: WalletDraf
         <Field label="الاسم"><input value={w.name} onChange={(e) => setW({ ...w, name: e.target.value })} placeholder="مثلًا: إنستاباي" className={inputCls} /></Field>
         <Field label="النوع" group><Chips label="النوع" value={w.type} onChange={(type) => setW({ ...w, type })} options={WTYPES} /></Field>
         {isNew ? (
-          <Field label="الرصيد اللي فيها دلوقتي" hint="الفلوس اللي فيها قبل ما تبدأ تسجلها في ميزان (مش بتتقسم على الحصص)">
+          <Field label="الرصيد اللي فيها دلوقتي" hint="الفلوس اللي فيها قبل ما تبدأ تسجلها في Flosy (مش بتتقسم على الحصص)">
             <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className={inputCls + ' num text-right'} />
           </Field>
         ) : (
-          <Field label="الرصيد اللي فيها فعلًا دلوقتي" hint={<>ميزان شايف فيها <span className="num">{fmt(current)}</span> ج.م. لو الرقم غلط اكتب الصح، والفرق هيتصلّح في رصيد البداية.</>}>
+          <Field label="الرصيد اللي فيها فعلًا دلوقتي" hint={<>Flosy شايف فيها <span className="num">{fmt(current)}</span> ج.م. لو الرقم غلط اكتب الصح، والفرق هيتصلّح في رصيد البداية.</>}>
             <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls + ' num text-right text-lg'} />
           </Field>
         )}
@@ -353,7 +353,7 @@ function BackupCard({ data }: { data: Data }) {
         <Button variant="primary" onClick={async () => {
           const json = await exportBackup();
           const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-          const a = document.createElement('a'); a.href = url; a.download = `mizan-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+          const a = document.createElement('a'); a.href = url; a.download = `flosy-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(url);
           await setMeta('lastBackup', todayISO()); toast('اتحفظت النسخة');
         }}><Icon name="download" size={18} />نزّل نسخة</Button>
         <Button onClick={() => fileRef.current?.click()}><Icon name="upload" size={18} />استرجع من نسخة</Button>

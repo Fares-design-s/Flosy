@@ -29,7 +29,7 @@ export function pushSupport(): PushSupport {
 }
 
 export class PushError extends Error {}
-const DENIED = 'الإشعارات مقفولة من إعدادات المتصفح أو الموبايل. اسمح بيها لميزان وجرّب تاني.';
+const DENIED = 'الإشعارات مقفولة من إعدادات المتصفح أو الموبايل. اسمح بيها لFlosy وجرّب تاني.';
 const SERVER = 'السيرفر لسه مش جاهز للإشعارات. راجع خطوات الإعداد في Supabase، واتأكد إن النت شغال.';
 
 /** A browser or network step that never answers must not leave the card waiting forever. */
