@@ -25,12 +25,12 @@ const DEFAULT_CATEGORIES: Category[] = [
   ['transport', 'مواصلات', 'needs', 1], ['health', 'علاج', 'needs', 1], ['installments', 'أقساط', 'needs', 1], ['fees', 'رسوم وضرائب', 'needs', 1],
   ['outings', 'خروجات', 'wants', 3], ['delivery', 'توصيل أكل', 'wants', 3], ['clothes', 'لبس', 'wants', 2],
   ['subs', 'اشتراكات', 'wants', 3], ['gifts', 'هدايا', 'wants', 2], ['education', 'تعليم', 'wants', 2],
-  ['shopping', 'ترفيه وتسوق', 'wants', 4], ['invest', 'استثمار', 'savings', 2], ['emergency', 'طوارئ', 'savings', 1],
+  ['shopping', 'ترفيه وتسوق', 'wants', 4], ['invest', 'استثمار', 'savings', 2], ['emergency', 'طوارئ', 'savings', 1], ['unlogged', 'مصروف غير مسجّل', 'wants', 3],
 ].map(([id, name, bucketId, priority], i) => ({ id: 'cat-' + id, name, bucketId, priority, createdAt: i } as Category));
 
 /** Categories added after the first release: created once on devices that were set up before. */
 export async function ensureNewCategories() {
-  for (const c of DEFAULT_CATEGORIES) if (c.id === 'cat-fees' && !(await db.categories.get(c.id))) await db.categories.add({ ...c, createdAt: Date.now() });
+  for (const c of DEFAULT_CATEGORIES) if ((c.id === 'cat-fees' || c.id === 'cat-unlogged') && !(await db.categories.get(c.id))) await db.categories.add({ ...c, createdAt: Date.now() });
 }
 
 /* ---------- settings ---------- */

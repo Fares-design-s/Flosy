@@ -10,6 +10,7 @@ import type { View } from '../AppShell';
 import { JarAlerts, JarBadge, PaceCard, StreakCard } from '../Insights';
 import { pace, pctText } from '@/lib/insights';
 import { HangingJars } from '../HangingJars';
+import { ReconcileCard } from '../Reconcile';
 import { AllowanceCard, ChallengesCard, SummaryBanner } from '../Plans';
 
 export function Dashboard({ data, openAdd, go, openSummary }: { data: Data; openAdd: (i: QuickAddInit) => void; go: (v: View) => void; openSummary: () => void }) {
@@ -68,6 +69,7 @@ export function Dashboard({ data, openAdd, go, openSummary }: { data: Data; open
       <div className="flex flex-col gap-5 md:gap-6 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
         <div className="max-lg:contents flex flex-col gap-5 md:gap-6 min-w-0">
           <div className="order-1 lg:order-none"><AllowanceCard data={data} /></div>
+          <div className="order-2 lg:order-none"><ReconcileCard data={data} /></div>
 
           <div className="order-2 lg:order-none">
       <Card className="overflow-hidden" title={<span className="inline-flex items-center gap-2.5"><Icon name="jars" size={22} className="text-accent" />حصصك</span>} action={data.lastIncome && (
