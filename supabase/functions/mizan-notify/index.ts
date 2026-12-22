@@ -262,6 +262,51 @@ Deno.serve(async (req) => {
       return json(await run());
     }
 
+    // A manual notification to one person's devices (for checking things). Same password as the scheduled job.
+    if (body.action === 'ping') {
+      const secret = await config('cron_secret');
+      if (!secret || req.headers.get('x-mizan-cron') !== secret) return json({ error: 'not allowed' }, 401);
+      const email = String(body.email ?? '').trim().toLowerCase();
+      if (!email) return json({ error: 'email is required' }, 400);
+      const { data: list, error: lerr } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if (lerr) throw new Error(lerr.message);
+      const user = list.users.find((u) => (u.email ?? '').toLowerCase() === email);
+      if (!user) return json({ error: 'no such user' }, 404);
+      const { data: subs, error } = await db.from('mizan_push').select('*').eq('user_id', user.id);
+      if (error) throw new Error(error.message);
+      let sent = 0, failed = 0;
+      for (const sub of (subs ?? []) as Sub[]) {
+        try {
+          const ok = await send(sub, { key: `ping:${Date.now()}`, title: String(body.title ?? 'Flosy').slice(0, 80), body: String(body.body ?? 'إشعار تجربة من Supabase').slice(0, 200), url: './' });
+          if (ok) sent++; else failed++;
+        } catch { failed++; }
+      }
+      return json({ devices: subs?.length ?? 0, sent, failed });
+    }
+
+    // One announcement to every registered device. Without `confirm: true` it only counts them.
+    if (body.action === 'broadcast') {
+      const secret = await config('cron_secret');
+      if (!secret || req.headers.get('x-mizan-cron') !== secret) return json({ error: 'not allowed' }, 401);
+      const title = String(body.title ?? '').trim().slice(0, 80);
+      const text = String(body.body ?? '').trim().slice(0, 200);
+      if (!title || !text) return json({ error: 'title and body are required' }, 400);
+      const { data: subs, error } = await db.from('mizan_push').select('*');
+      if (error) throw new Error(error.message);
+      const all = (subs ?? []) as Sub[];
+      const users = new Set(all.map((s) => (s as unknown as { user_id: string }).user_id)).size;
+      if (body.confirm !== true) return json({ dry_run: true, devices: all.length, users, title, body: text });
+      const id = String(body.id ?? Date.now());
+      let sent = 0, failed = 0;
+      for (const sub of all) {
+        try {
+          const ok = await send(sub, { key: `broadcast:${id}`, title, body: text, url: './' });
+          if (ok) sent++; else failed++;
+        } catch { failed++; }
+      }
+      return json({ devices: all.length, users, sent, failed });
+    }
+
     if (body.action === 'test') {
       const token = (req.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
       const { data: { user } } = await db.auth.getUser(token);

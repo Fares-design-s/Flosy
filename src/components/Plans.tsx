@@ -263,19 +263,69 @@ export function SummarySheet({ data, open, onClose }: { data: Data; open: boolea
   const unit = unitWord(data.period);
   const close = () => { setMeta('summarySeen', s.key); onClose(); };
   const good = s.income > 0 && s.kept >= 0;
+  const r = s.report;
+  const shown = s.cats.slice(0, 6);
+  const rest = s.cats.slice(6);
+  const restAmt = rest.reduce((t, c) => t + c.amount, 0);
+  const verdictText = r.verdict === 'unknown'
+    ? `لسه مفيش تاريخ كفاية للمقارنة. محتاج ${unit === 'الشهر' ? 'شهرين' : 'أسبوعين'} على الأقل قبل ${unit} ده.`
+    : r.verdict === 'normal' ? `معدل صرفك طبيعي بالنسبة لآخر ${r.histCount} ${r.histCount === 2 ? (unit === 'الشهر' ? 'شهرين' : 'أسبوعين') : (unit === 'الشهر' ? 'شهور' : 'أسابيع')} عندك.`
+    : r.verdict === 'high' ? `صرفك أعلى من معدلك المعتاد.` : `صرفك أقل من معدلك المعتاد.`;
   return (
     <Sheet open={open} onClose={close} title={`ملخص ${unit} اللي فات`}>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <p className="text-sm text-mute -mt-2">{periodLabel(s.key, data.period)}</p>
         <div className="grid grid-cols-2 gap-3">
           <Stat label="دخل" value={s.income} />
-          <Stat label="مصروف" value={s.spent} />
+          <Stat label="صرفت" value={s.spent} />
           <Stat label={good ? 'فاضل منه' : 'صرفت أكتر من الدخل'} value={Math.abs(s.kept)} tone={s.income === 0 ? undefined : good ? 'good' : 'bad'} />
           <Stat label="دخل حصة الادخار" value={s.saved} tone={s.saved > 0 ? 'good' : undefined} />
         </div>
+
+        <section className="flex flex-col gap-2.5">
+          <h3 className="font-semibold">صرفت على إيه</h3>
+          {shown.length === 0 && <p className="text-sm text-mute">مفيش مصروفات في {unit} ده.</p>}
+          {shown.map((c) => (
+            <div key={c.id} className="flex flex-col gap-1">
+              <div className="flex justify-between text-sm"><span>{c.name}</span><span><span className="num">{fmt(c.amount)}</span> <span className="text-mute num">· {c.pct}%</span></span></div>
+              <Bar value={c.amount} max={s.cats[0].amount} color="#F39A3D" />
+            </div>
+          ))}
+          {rest.length > 0 && <div className="flex justify-between text-sm text-mute"><span>و{rest.length} تصنيف تاني</span><span className="num">{fmt(restAmt)}</span></div>}
+          {s.jars.length > 0 && (
+            <div className="rounded-2xl bg-panel2 border border-line p-3.5 flex flex-col gap-2 text-sm">
+              <span className="text-mute">كل حصة صرفت منها كام من اللي دخلها</span>
+              {s.jars.map((j) => (
+                <div key={j.name} className="flex justify-between gap-3"><span className="inline-flex items-center gap-2"><Dot color={j.color} size={10} />{j.name}</span>
+                  <span className={j.over ? 'text-danger' : ''}><span className="num">{fmt(j.spent)}</span> من <span className="num">{fmt(j.allocated)}</span>{j.over && ' · عدّيتها'}</span></div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-2.5">
+          <h3 className="font-semibold">حوّشت فين</h3>
+          <ul className="flex flex-col gap-2 text-[15px]">
+            <li>دخل حصة الادخار <b className="num">{fmt(s.saved)}</b> ج.م{s.saveRate !== null && <> ({'\u2066'}<span className="num">{s.saveRate}%</span>{'\u2069'} من دخلك، والمخطط <span className="num">{'\u2066'}{s.plannedSave}%{'\u2069'}</span>)</>}.</li>
+            {s.toGoals.length > 0 ? s.toGoals.map((g) => <li key={g.name}>حوّشت للهدف: <b>{g.name}</b>: <span className="num">{fmt(g.amount)}</span> ج.م</li>) : <li className="text-mute">ماحوّشتش لأي هدف في {unit} ده.</li>}
+            <li>الفاضل دلوقتي في حصة الادخار (بعد الأهداف): <b className="num">{fmt(s.savingsNow)}</b> ج.م</li>
+          </ul>
+          <p className="text-xs text-mute">ده اللي اتسجّل في Flosy. الفلوس الحقيقية في محفظتك ممكن تختلف، طابق رصيدك من الرئيسية.</p>
+        </section>
+
+        <section className="flex flex-col gap-2.5">
+          <h3 className="font-semibold">هل ده معدل طبيعي؟</h3>
+          <div className={`rounded-2xl border p-3.5 text-[15px] flex flex-col gap-1.5 ${r.verdict === 'high' ? 'border-danger/40 bg-danger/10' : r.verdict === 'unknown' ? 'border-line bg-panel2' : 'border-accent/40 bg-accent/10'}`}>
+            <span className="font-semibold">{verdictText}</span>
+            {r.verdict !== 'unknown' && r.rate !== null && r.baseRate !== null && <span className="text-sm text-soft">صرفت <span className="num">{'\u2066'}{r.rate}%{'\u2069'}</span> من دخلك، ومعدلك المعتاد <span className="num">{'\u2066'}{r.baseRate}%{'\u2069'}</span>.</span>}
+            {r.verdict !== 'unknown' && r.avgSpent > 0 && <span className="text-sm text-soft">متوسط صرفك في الفترات اللي قبلها: <span className="num">{fmt(r.avgSpent)}</span> ج.م.</span>}
+            {r.jumps.length > 0 && <span className="text-sm text-soft">اللي زاد عن المعتاد: <b>{r.jumps.join('، ')}</b>.</span>}
+          </div>
+          <p className="text-xs text-mute">المقارنة بأرقامك انت في آخر 3 فترات، مش بمعيار عام. ظروفك (سفر، مناسبة، قسط) ممكن تفسّر أي فرق.</p>
+        </section>
+
         <ul className="flex flex-col gap-2.5 text-[15px]">
-          {s.spentChange !== null && <li className="flex gap-2.5"><Icon name={s.spentChange <= 0 ? 'down' : 'up'} size={18} className={`shrink-0 mt-0.5 ${s.spentChange <= 0 ? 'text-accent' : 'text-danger'}`} />{s.spentChange === 0 ? `صرفت نفس ${unit} اللي قبله.` : s.spentChange < 0 ? `صرفت أقل بـ ${pctText(Math.abs(s.spentChange))} من ${unit} اللي قبله.` : `صرفت أكتر بـ ${pctText(s.spentChange)} من ${unit} اللي قبله.`}</li>}
-          {s.topCat && <li className="flex gap-2.5"><Icon name="arrowOut" size={18} className="shrink-0 mt-0.5 text-wants" /><span>أكتر حاجة صرفت عليها: <b>{s.topCat.name}</b> (<span className="num">{fmt(s.topCat.amount)}</span> ج.م).</span></li>}
+          {s.spentChange !== null && <li className="flex gap-2.5"><Icon name={s.spentChange <= 0 ? 'down' : 'up'} size={18} className={`shrink-0 mt-0.5 ${s.spentChange <= 0 ? 'text-accent' : 'text-danger'}`} />صرفك {s.spentChange === 0 ? 'زي' : s.spentChange < 0 ? 'أقل من' : 'أكتر من'} {unit} اللي قبله{s.spentChange !== 0 && <> بـ <span className="num">{'\u2066'}{Math.abs(s.spentChange)}%{'\u2069'}</span></>}.</li>}
           {s.q4 > 0 && <li className="flex gap-2.5"><Icon name="alert" size={18} className="shrink-0 mt-0.5 text-danger" /><span>صرفت <span className="num">{fmt(s.q4)}</span> ج.م على حاجات لا مهمة ولا ضرورية.</span></li>}
           {s.q4 === 0 && s.spent > 0 && <li className="flex gap-2.5"><Icon name="checkCircle" size={18} className="shrink-0 mt-0.5 text-accent" />ماصرفتش ولا جنيه على حاجات لا مهمة ولا ضرورية.</li>}
           {s.won > 0 && <li className="flex gap-2.5"><Icon name="trophy" size={18} className="shrink-0 mt-0.5 text-wants" />كسبت {s.won === 1 ? 'تحدي' : s.won === 2 ? 'تحديين' : `${s.won} تحديات`} في {unit} ده.</li>}

@@ -121,6 +121,43 @@ export function periodSummary(data: Data) {
     q4: s.byPriority.find((x) => x.p === 4)?.amount ?? 0,
     spentChange: before.spent > 0 ? Math.round(((s.spent - before.spent) / before.spent) * 100) : null,
     won, active: s.income > 0 || s.spent > 0,
+    ...summaryReport(data, key, s, saved),
+  };
+}
+
+/** Everything the end-of-period report adds: categories, where savings went, and "is this normal?" against your own history. */
+function summaryReport(data: Data, key: string, s: Data['prevPeriod'], saved: number) {
+  const P = data.period;
+  const cats = s.byCategory.map((c) => ({ id: c.id, name: c.category?.name ?? 'تصنيف محذوف', amount: c.amount, pct: s.spent ? Math.round((c.amount / s.spent) * 100) : 0 }));
+  const deps = data.deposits.filter((d) => data.pk(d.date) === key);
+  const goalMap = new Map<string, number>();
+  for (const d of deps) goalMap.set(d.goalId, (goalMap.get(d.goalId) ?? 0) + d.amount);
+  const toGoals = [...goalMap.entries()].map(([id, amount]) => ({ name: data.goals.find((g) => g.id === id)?.name ?? 'هدف محذوف', amount })).sort((a, b) => b.amount - a.amount);
+  const savingsBucket = data.buckets.find((b) => b.isSavings);
+  const savingsNow = savingsBucket ? data.bucketStats(savingsBucket).available : 0;
+  const jars = s.byBucket.filter((x) => !x.bucket.isSavings && x.allocated + x.spent > 0).map((x) => ({ name: x.bucket.name, color: x.bucket.color, allocated: x.allocated, spent: x.spent, over: x.spent > x.allocated }));
+
+  // Your own history: up to 3 periods before this one that actually had activity.
+  const hist = [1, 2, 3].map((n) => data.periodStats(shiftPeriod(key, -n, P))).filter((h) => h.income > 0 || h.spent > 0);
+  const hIncome = hist.reduce((t, h) => t + h.income, 0);
+  const hSpent = hist.reduce((t, h) => t + h.spent, 0);
+  const rate = s.income > 0 ? (s.spent / s.income) * 100 : null;
+  const baseRate = hIncome > 0 ? (hSpent / hIncome) * 100 : null;
+  const avgSpent = hist.length ? Math.round(hSpent / hist.length) : 0;
+  let verdict: 'normal' | 'high' | 'low' | 'unknown' = 'unknown';
+  if (hist.length >= 2) {
+    if (rate !== null && baseRate !== null) verdict = rate - baseRate > 7 ? 'high' : rate - baseRate < -7 ? 'low' : 'normal';
+    else if (avgSpent > 0) { const ch = (s.spent - avgSpent) / avgSpent; verdict = ch > 0.15 ? 'high' : ch < -0.15 ? 'low' : 'normal'; }
+  }
+  const jumps = hist.length >= 2 ? cats.filter((c) => {
+    const avg = hist.reduce((t, h) => t + (h.byCategory.find((x) => x.id === c.id)?.amount ?? 0), 0) / hist.length;
+    return c.pct >= 5 && c.amount > avg * 1.4 && c.amount - avg >= s.spent * 0.05;
+  }).slice(0, 3).map((c) => c.name) : [];
+  const plannedSave = savingsBucket?.percent ?? 0;
+  return {
+    cats, toGoals, toGoalsTotal: sum(toGoals), savingsNow, jars,
+    saveRate: s.income > 0 ? Math.round((saved / s.income) * 100) : null, plannedSave,
+    report: { verdict, histCount: hist.length, rate: rate === null ? null : Math.round(rate), baseRate: baseRate === null ? null : Math.round(baseRate), avgSpent, jumps },
   };
 }
 function prevKeyOf(data: Data, n = 1) { return shiftPeriod(data.currentPeriod, -n, data.period); }

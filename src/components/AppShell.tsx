@@ -77,8 +77,10 @@ export function AppShell() {
     const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n\n');
     if (shared) { setSms(shared); history.replaceState(null, '', location.pathname + location.hash); }
     const open = () => setSms('');
+    const sum = () => setSummary(true);
     window.addEventListener('mizan-sms', open);
-    return () => window.removeEventListener('mizan-sms', open);
+    window.addEventListener('mizan-summary', sum);
+    return () => { window.removeEventListener('mizan-sms', open); window.removeEventListener('mizan-summary', sum); };
   }, []);
 
   useEffect(() => {

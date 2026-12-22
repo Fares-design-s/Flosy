@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import type { Data } from '@/lib/useData';
 import { fmt, periodLabel, PRIORITIES, shiftPeriod } from '@/lib/money';
-import { Bar, Card, Dot, Empty, Icon, Money } from '../ui';
+import { Bar, Button, Card, Dot, Empty, Icon, Money } from '../ui';
 import { PeriodPicker } from '../MonthPicker';
 import { CHART } from '@/lib/theme';
 import { MonthsChart } from '../MonthsChart';
@@ -26,7 +26,7 @@ export function Reports({ data }: { data: Data }) {
     <div className="stagger flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">التقارير</h1>
-        <PeriodPicker value={month} onChange={setMonth} period={P} />
+        <div className="flex flex-wrap items-center gap-2"><Button variant="soft" onClick={() => window.dispatchEvent(new Event('mizan-summary'))}><Icon name="sparkles" size={18} />ملخص {P.type === 'month' ? 'الشهر' : 'الأسبوع'} اللي فات</Button><PeriodPicker value={month} onChange={setMonth} period={P} /></div>
       </header>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
